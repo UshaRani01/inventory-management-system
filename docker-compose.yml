@@ -1,0 +1,48 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: inventory-db
+
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: user123
+      POSTGRES_DB: inventory_db
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    container_name: inventory-backend
+
+    ports:
+      - "8000:8000"
+
+    environment:
+      DB_USER: postgres
+      DB_PASSWORD: user123
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: inventory_db
+      DATABASE_URL: postgresql://postgres:user123@db:5432/inventory_db
+
+    depends_on:
+      - db
+
+  frontend:
+    build: ./frontend
+    container_name: inventory-frontend
+
+    ports:
+      - "5173:5173"
+
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
